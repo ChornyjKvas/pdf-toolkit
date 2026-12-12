@@ -31,17 +31,15 @@ describe('frontend foundation', () => {
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
   })
 
-  it.each(['Merge PDF', 'Split PDF', 'Rotate PDF', 'Delete Pages', 'Organize PDF'])('passes the staged PDFs to %s', async name => {
+  it('opens the selected file on the dedicated editor screen and returns to the library', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter><App /></MemoryRouter>)
     const bytes = await syntheticPdf([200, 300])
     await user.upload(screen.getByLabelText('Choose files'), [pdfFile('first.pdf', bytes), pdfFile('second.pdf', bytes)])
+    await user.click(screen.getByRole('button', { name: /second.pdf/, pressed: false }))
     await user.click(screen.getByRole('button', { name: 'Edit' }))
-    await user.selectOptions(screen.getByLabelText('Working file'), '1')
-    await user.click(screen.getByRole('button', { name: name === 'Merge PDF' ? 'Merge all 2 PDFs' : name }))
-    expect(await screen.findByRole('heading', { name, level: 1 })).toBeVisible()
-    expect(await screen.findByText('second.pdf')).toBeVisible()
-    if (name === 'Merge PDF') expect(screen.getByText('first.pdf')).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Document editor', level: 1 })).toBeVisible()
+    expect(screen.getByText('second.pdf', {exact:true})).toBeVisible()
     expect(screen.getByRole('main')).toHaveFocus()
     await user.click(screen.getByRole('link', { name: /Your files/ }))
     expect(screen.getByRole('list', { name: 'Selected files' }).children).toHaveLength(2)

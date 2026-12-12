@@ -4,7 +4,7 @@
 
 | Workflow | Current behavior | Implication for the next stage |
 | --- | --- | --- |
-| Home and navigation | Users collect files, then choose Edit or PDF to…. Page editors open with the selected source. Returning home restores the file list for this tab session. | Test mixed selections and the return trip on touch devices. |
+| Home and navigation | Users drop files anywhere on the home screen, select a document, then open Edit or PDF to…. The document editor combines edits in one export and keeps the applied draft when returning to the list. | Test mixed selections and the return trip on touch devices. |
 | Text and conversion | Users can edit extracted text, convert between PDF and text-only DOCX, export one PDF page as PNG, and create PDFs from TXT, PNG or JPEG. | Evaluate richer Word layout and multi-page image export separately. |
 | Merge | Users validate, order and remove files before producing one PDF. A change to the list invalidates the download. | Keep file order and per-file errors visible together. Exercise long filenames on small screens. |
 | Split | Separate mode accepts up to 30 page groups. Each group produces an individual download link. | A 30-group job can take 30 download actions. This is the first proposed functional improvement. |

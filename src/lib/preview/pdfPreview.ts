@@ -6,7 +6,7 @@ import { RenderQueue } from './renderQueue'
 GlobalWorkerOptions.workerSrc = workerUrl
 
 export type PreviewSession = {
-  render: (id: number, rotation: number, canvas: HTMLCanvasElement, signal: AbortSignal, onStart: () => void) => Promise<void>
+  render: (id: number, rotation: number, canvas: HTMLCanvasElement, signal: AbortSignal, onStart: () => void, large?: boolean) => Promise<void>
   destroy: () => Promise<void>
 }
 
@@ -32,7 +32,7 @@ export async function openPreview(file: File, signal: AbortSignal): Promise<Prev
     const queue = new RenderQueue(2)
     return {
       destroy,
-      render: (id, rotation, canvas, renderSignal, onStart) => queue.run(async () => {
+      render: (id, rotation, canvas, renderSignal, onStart, large) => queue.run(async () => {
         if (closed || renderSignal.aborted) throw new DOMException('Preview cancelled', 'AbortError')
         onStart()
         const page = await pdf.getPage(id)
@@ -40,7 +40,7 @@ export async function openPreview(file: File, signal: AbortSignal): Promise<Prev
         const totalRotation = ((page.rotate + rotation) % 360 + 360) % 360
         const natural = page.getViewport({ scale: 1, rotation: totalRotation })
         const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
-        const scale = Math.min(220 / natural.width, 260 / natural.height) * ratio
+        const scale = (large ? Math.min(680 / natural.width, 720 / natural.height) : Math.min(220 / natural.width, 260 / natural.height)) * ratio
         const viewport = page.getViewport({ scale, rotation: totalRotation })
         canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height)
         canvas.style.width = `${viewport.width / ratio}px`; canvas.style.height = 'auto'

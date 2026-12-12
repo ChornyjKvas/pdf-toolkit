@@ -7,21 +7,24 @@ import { MergePage } from './pages/MergePage'
 import { SplitPage } from './pages/SplitPage'
 import { RotatePage } from './pages/RotatePage'
 import { DeletePagesPage } from './pages/DeletePagesPage'
+import type { EditorDraft } from './lib/pdf/editor'
 const OrganizerPage = lazy(() => import('./pages/OrganizerPage'))
+const DocumentEditor = lazy(() => import('./pages/DocumentEditor'))
 
 export default function App() {
   const [files, setFiles] = useState<File[]>([])
-  const [selection, setSelection] = useState<{ path: string; files: File[] }>()
-  const selected = (path: string) => selection?.path === path ? selection.files : undefined
+  const [index, select] = useState(0)
+  const [drafts] = useState(() => new WeakMap<File, EditorDraft>())
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<HomePage files={files} onFiles={next => { setFiles(next); setSelection(undefined) }} onEdit={(path, picked) => setSelection({path, files: picked})} />} />
-        <Route path="/merge-pdf" element={<MergePage initialFiles={selected('/merge-pdf')} />} />
-        <Route path="/split-pdf" element={<SplitPage initialFiles={selected('/split-pdf')} />} />
-        <Route path="/rotate-pdf" element={<RotatePage initialFiles={selected('/rotate-pdf')} />} />
-        <Route path="/delete-pdf" element={<DeletePagesPage initialFiles={selected('/delete-pdf')} />} />
-        <Route path="/organize-pdf" element={<Suspense fallback={<p role="status">Loading organizer…</p>}><OrganizerPage initialFiles={selected('/organize-pdf')} /></Suspense>} />
+        <Route path="/" element={<HomePage files={files} onFiles={setFiles} index={index} select={select} />} />
+        <Route path="/edit" element={<Suspense fallback={<p role="status">Opening editor…</p>}><DocumentEditor file={files[index]} files={files} drafts={drafts} /></Suspense>} />
+        <Route path="/merge-pdf" element={<MergePage />} />
+        <Route path="/split-pdf" element={<SplitPage />} />
+        <Route path="/rotate-pdf" element={<RotatePage />} />
+        <Route path="/delete-pdf" element={<DeletePagesPage />} />
+        <Route path="/organize-pdf" element={<Suspense fallback={<p role="status">Loading organizer…</p>}><OrganizerPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>

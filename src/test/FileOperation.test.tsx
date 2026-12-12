@@ -22,7 +22,6 @@ it('edits a staged text file, exports it and invalidates the download on the nex
     render(<MemoryRouter><App /></MemoryRouter>)
     await user.upload(screen.getByLabelText('Choose files'), source)
     await user.click(screen.getByRole('button', { name: 'Edit' }))
-    await user.click(screen.getByRole('button', { name: 'Edit text' }))
     const editor = await screen.findByLabelText('Document text')
     expect(editor).toHaveValue('First draft')
     await user.type(editor, ' updated')

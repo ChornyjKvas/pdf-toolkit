@@ -57,11 +57,11 @@ export async function readPdf(file: File, signal: AbortSignal) {
   }
 }
 
-export async function extractPdfText(file: File, signal: AbortSignal) {
+export async function extractPdfText(file: File, signal: AbortSignal, pageNumber?: number) {
   const { doc, close } = await readPdf(file, signal)
   try {
     const pages = []
-    for (let i=1; i<=doc.numPages; i++) {
+    for (let i = pageNumber ?? 1; i <= (pageNumber ?? doc.numPages); i++) {
       signal.throwIfAborted()
       const page = await doc.getPage(i)
       const content = await page.getTextContent()

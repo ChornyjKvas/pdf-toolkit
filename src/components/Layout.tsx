@@ -9,7 +9,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const previousPath = useRef(pathname)
 
   useEffect(() => {
-    const title = tools.find((tool) => tool.path === pathname)?.name
+    const title = pathname === '/edit' ? 'Document editor' : tools.find((tool) => tool.path === pathname)?.name
     document.title = pathname === '/' ? 'PDF Toolkit — Simple tools, local files' : `${title ?? 'Page not found'} — PDF Toolkit`
   }, [pathname])
 

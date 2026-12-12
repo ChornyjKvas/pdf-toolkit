@@ -2,7 +2,9 @@
 
 A free, privacy-first PDF toolkit in development. **Merge PDF, Split PDF, Rotate PDF, Delete Pages, and Organize PDF are available** and run locally in your browser.
 
-Drop or choose files first, then select **Edit** or **PDF to…**. Merge uses every staged PDF. Other actions use the selected working file. PDF, DOCX and TXT text can be revised and exported to a newly typeset PDF. Convert a PDF page to PNG, export PDF text to DOCX, or create a PDF from PNG, JPEG, TXT or DOCX. Word conversion reflows body text and omits images and original formatting. OCR is outside this version.
+Drop files anywhere on the home screen and select a document in **Your files**. **Edit** opens a dedicated editor with a live PDF preview. Move, rotate or remove pages, append other PDFs, extract or split ranges, and export the edited document. Applied PDF edits stay in this tab when you return to the file list. Text edits replace the selected page with newly typeset text, which can span multiple output pages. Other pages retain their artwork.
+
+Choose **PDF to…** for selected-page PNG export, PDF text to Word, or PDF creation from PNG, JPEG, TXT or DOCX. Word conversion reflows body text and omits images and original formatting. Scans require OCR for text extraction.
 
 ## Requirements and quick start
 
@@ -11,7 +13,7 @@ Use Node.js **24 LTS** and npm **11 or newer**. .nvmrc selects Node 24. Install 
 ```sh
 git clone https://github.com/ChornyjKvas/pdf-toolkit.git
 cd pdf-toolkit
-git switch codex/file-first-workspace
+git switch codex/document-studio
 npm ci
 npm run dev
 ```
