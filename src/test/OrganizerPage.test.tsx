@@ -31,7 +31,7 @@ const action = () => screen.getByRole('button', { name: 'Download organized PDF'
 const card = (id: number) => screen.getByRole('heading', { name: `Source page ${id}` }).closest('li')!
 async function select(file?: File) {
   const user = userEvent.setup({ applyAccept: false })
-  await user.upload(screen.getByLabelText('Choose one PDF'), file ?? pdfFile('source.pdf', await rotationFixture([0, 90, 180, 270, 90])))
+  await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file ?? pdfFile('source.pdf', await rotationFixture([0, 90, 180, 270, 90])))
   await waitFor(() => expect(action()).toBeEnabled())
   return user
 }
@@ -43,7 +43,7 @@ describe('visual organizer', () => {
     render(<MemoryRouter initialEntries={['/organize-pdf']}><App /></MemoryRouter>)
     expect(await screen.findByRole('heading', { name: 'Organize PDF', level: 1 })).toBeVisible()
     expect(document.title).toBe('Organize PDF — PDF Toolkit')
-    expect(screen.getByLabelText('Choose one PDF')).not.toHaveAttribute('multiple')
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).not.toHaveAttribute('multiple')
     expect(action()).toBeDisabled()
   })
   it('renders stable source identities, original positions, and preview loading/ready states', async () => {
@@ -156,8 +156,8 @@ describe('visual organizer', () => {
   it('rejects invalid sources and multiple dropped files', async () => {
     open(); const user = userEvent.setup({ applyAccept: false })
     for (const file of [pdfFile('empty.pdf', new Uint8Array()), pdfFile('bad.pdf', new TextEncoder().encode('not pdf')), pdfFile('zero.pdf', await syntheticPdf([])), pdfFile('encrypted.pdf', await encryptedPdf()), pdfFile('notes.txt', new TextEncoder().encode('text'), 'text/plain')]) {
-      await user.upload(screen.getByLabelText('Choose one PDF'), file)
-      await waitFor(() => expect(screen.getByLabelText('Choose one PDF')).toBeEnabled())
+      await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file)
+      await waitFor(() => expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeEnabled())
       expect(screen.getByRole('alert')).toBeVisible(); expect(action()).toBeDisabled()
     }
     const file = pdfFile('valid.pdf', await syntheticPdf([200]))
@@ -170,7 +170,7 @@ describe('visual organizer', () => {
     const spy = vi.spyOn(organizer, 'organizePdf').mockImplementationOnce(() => new Promise((_, reject) => { fail = reject }))
     await user.click(action()); await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
     const preparing = screen.getByRole('button', { name: 'Preparing organized PDF…' })
-    expect(preparing).toBeDisabled(); expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
+    expect(preparing).toBeDisabled(); expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Remove source page 1' })).toBeDisabled()
     fireEvent.click(preparing); expect(spy).toHaveBeenCalledTimes(1)
     fail(new organizer.OrganizePdfError('Could not organize this PDF.'))

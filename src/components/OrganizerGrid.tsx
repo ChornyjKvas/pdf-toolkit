@@ -28,7 +28,7 @@ export function OrganizerGrid({ file, pages, start, total, disabled, onMove, onR
       {pages.map((page, offset) => {
         const index = start + offset
         return <li className="organizer-card" key={page.id} data-page-id={page.id}>
-          <h2>Source page {page.id}</h2><p className="page-position">Position {index + 1} of {total} · Rotation added: {page.rotation}°</p>
+          <h3>Source page {page.id}</h3><p className="page-position">Position {index + 1} of {total} · Rotation added: {page.rotation}°</p>
           {session ? <PageThumbnail key={`${page.id}-${page.rotation}`} session={session} id={page.id} rotation={page.rotation} /> : <div className="thumbnail-frame"><p role={error ? undefined : 'status'}>{error ? `No preview for page ${page.id}` : `Loading page ${page.id} preview…`}</p></div>}
           <div className="page-controls">
             <button type="button" disabled={disabled || index === 0} data-move="-1" aria-label={`Move source page ${page.id} earlier`} onClick={() => onMove(index, -1)}>← Earlier</button>

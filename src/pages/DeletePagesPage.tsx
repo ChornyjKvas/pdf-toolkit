@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
+import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
 import { DeletePagesOptions } from '../components/DeletePagesOptions'
 import { deletePages, DeletePagesError, getDeletionPlan } from '../lib/pdf/deletePages'
 import type { DeletionPlan } from '../lib/pdf/deletePages'
@@ -82,27 +83,24 @@ export function DeletePagesPage() {
   }
 
   return (
-    <section className="detail-page merge-page" aria-labelledby="delete-title">
-      <Link className="back-link" to="/">← All tools</Link>
-      <p className="eyebrow">PDF TOOLKIT / 04</p><h1 id="delete-title">Delete Pages</h1>
-      <p className="detail-description">Keep the useful pages. Choose the pages to remove and download a new PDF with the rest in their original order.</p>
-      <p className="merge-privacy">Processing happens on your device. No PDF content is sent to our servers.</p>
-      <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void chooseFiles(Array.from(event.dataTransfer.files)) }}>
-        <label htmlFor="delete-file" className="picker-label">Choose one PDF</label>
-        <input id="delete-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} aria-describedby="delete-file-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void chooseFiles(picked) }} />
-        <p id="delete-file-help">Or drop one PDF here. Replacing or clearing the file resets the page selection and previous download. Each operation starts from your selected source.</p>
-      </div>
-      <p className="size-help">Large PDFs use extra memory. Above 50 MiB we show a warning, not a size cap. Large or complex files may fail, especially on mobile. Encrypted PDFs are not supported.</p>
-      {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {pageCount !== null ? `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
-      {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if your browser slows down or runs out of memory.</p>}
-      <DeletePagesOptions expression={expression} disabled={pageCount === null || !!busy} error={rangeError} summary={summary} onExpression={(value) => { if (locked.current) return; invalidate(); setExpression(value); setTouched(true) }} onBlur={() => setTouched(true)} />
-      <div className="merge-controls">
+    <ToolWorkspace
+      toolId="delete"
+      files={<>
+        {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {pageCount !== null ? `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
+        <WorkspaceFilePicker hasFiles={!!file} disabled={!!busy} onFiles={(incoming) => void chooseFiles(incoming)} onClear={() => { if (locked.current) return; operation.current += 1; reset() }} />
+        {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if your browser slows down or runs out of memory.</p>}
+      </>}
+      output={<>
         <button type="button" className="primary-link" disabled={!eligible} onClick={() => void process()}>{busy === 'processing' ? 'Removing pages…' : 'Delete pages'}</button>
-        <button type="button" className="secondary-button" disabled={!file || !!busy} onClick={() => { if (locked.current) return; operation.current += 1; reset() }}>Clear PDF</button>
-      </div>
-      <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Removing pages on your device… Please keep this page open.' : result ? `Edited PDF ready: ${result.remaining} ${result.remaining === 1 ? 'page' : 'pages'} remaining. Download below.` : 'Select at least one page to remove, keeping at least one page.'}</p>
-      {error && <p className="merge-error" role="alert">{error}</p>}
-      {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a><p>Retained pages keep their original order. Changing the source or page selection clears this result.</p></div>}
-    </section>
+        <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Removing pages on your device… Please keep this page open.' : result ? `Edited PDF ready: ${result.remaining} ${result.remaining === 1 ? 'page' : 'pages'} remaining. Download below.` : ''}</p>
+        {error && <p className="merge-error" role="alert">{error}</p>}
+        {!(busy || result) && <p className="workspace-empty">The edited PDF will appear here.</p>}
+        {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a></div>}
+      </>}
+    >
+      {pageCount !== null ? <>
+        <DeletePagesOptions expression={expression} disabled={pageCount === null || !!busy} error={rangeError} summary={summary} onExpression={(value) => { if (locked.current) return; invalidate(); setExpression(value); setTouched(true) }} onBlur={() => setTouched(true)} />
+      </> : <p className="workspace-empty">Choose a PDF to select pages to remove.</p>}
+    </ToolWorkspace>
   )
 }

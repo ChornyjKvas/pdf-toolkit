@@ -110,6 +110,11 @@ integrated. Before every step, fetch and verify current refs, diff and checks.
 8. Retarget PR #8 (`feat/ci-release-gates`) to `main`; verify its real CI run
    against the updated base, review the focused diff, then merge only with
    authorization. Confirm the subsequent main push also passes CI.
+9. Retarget PR #9 (`feat/compact-homepage`) after its base reaches main. Check
+   the five catalog links, keyboard navigation and compact layout.
+10. Review `codex/editor-workspaces` after the homepage change. Check each
+    workspace with a source PDF at desktop and mobile widths, verify the focused
+    diff against the integrated base and rerun CI before an approved merge.
 
 GitHub may retarget children automatically if a base branch is deleted; do not
 rely on that behavior or delete branches early. A mergeability flag immediately
@@ -184,7 +189,7 @@ The owner must approve the PR merges and final public deployment separately.
 
 Final owner sign-off (do not infer approval from a green CI run):
 
-- [ ] Review PR #8 and the actual CI evidence; approve ordered integration #1–#8.
+- [ ] Review CI and the focused diff at each step of the ordered integration above.
 - [ ] Verify final main CI success; separately decide required-check settings.
 - [ ] Complete actual 200% zoom on all six routes with populated states, screen
       reader navigation/status checks, another engine and physical mobile downloads.
