@@ -1,74 +1,65 @@
-import { fileFormat, type Operation } from '../lib/fileFormat'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { FileDropSurface } from '../components/FileDropSurface'
+import { ToolIcon } from '../components/ToolIcon'
+import { fileFormat, type Operation } from '../lib/fileFormat'
 import { formatSize } from '../lib/pdf/files'
-import { getAvailableTools } from '../lib/tools'
 
 const FileOperation = lazy(() => import('./FileOperation'))
-type Props = { files: File[]; onFiles: (files: File[]) => void; onEdit: (path: string, files: File[]) => void }
 
-export function HomePage({ files, onFiles, onEdit }: Props) {
-  const [group, setGroup] = useState<'edit' | 'convert' | null>(null)
-  const [operation, setOperation] = useState<Operation | null>(null)
-  const [index, setIndex] = useState(0)
+export function HomePage({ files, onFiles, index, select }: {
+  files: File[]; onFiles: (files: File[]) => void; index: number; select: (index: number) => void
+}) {
+  const [converting, setConverting] = useState(false)
+  const [target, setTarget] = useState<Operation>('docx')
   const navigate = useNavigate()
   const file = files[index]
   const format = file && fileFormat(file)
-  const pdfs = files.filter(item => fileFormat(item) === 'pdf')
-  function changeFiles(next: File[]) {
-    onFiles(next)
-    setIndex(0)
-    setOperation(null)
-    setGroup(null)
-  }
-  function add(incoming: File[]) {
-    if (incoming.length) changeFiles([...files, ...incoming])
-  }
-  return <section className="intake">
-    <h1>Your files</h1>
-    <div className="intake-drop" onDragOver={event => event.preventDefault()} onDrop={event => {
-      event.preventDefault()
-      add(Array.from(event.dataTransfer.files))
-    }}>
-      <label className="workspace-picker">{files.length ? 'Add more files' : 'Choose files'}
-        <input type="file" multiple onChange={event => {
-          add(Array.from(event.target.files ?? []))
-          event.target.value = ''
-        }} />
-      </label>
-      <p>Drop files here. They stay in your browser.</p>
-    </div>
-    {!!files.length && <>
-      <ul className="intake-list" aria-label="Selected files">{files.map((item, i) => <li key={i}>
-        <strong>{item.name}</strong><small>{formatSize(item.size)}</small>
-        <button type="button" aria-label={`Remove ${item.name}, file ${i+1}`} onClick={() => changeFiles(files.filter((_, n) => n !== i))}>Remove</button>
-      </li>)}</ul>
-      <h2>Choose an operation</h2>
-      <div className="intake-actions">{(['edit','convert'] as const).map(value =>
-        <button key={value} aria-pressed={group === value} onClick={() => { setGroup(value); setOperation(null) }}>
-          {value === 'edit' ? 'Edit' : 'PDF to…'}
-        </button>)}</div>
-      {group && <div className="workspace-panel intake-options">
-        {files.length > 1 && <label>Working file<select value={index} onChange={event => { setIndex(Number(event.target.value)); setOperation(null) }}>
-          {files.map((item, i) => <option value={i} key={i}>{i+1}. {item.name}</option>)}
-        </select></label>}
-        <div className="intake-actions">
-          {group === 'edit' && <>
-            {getAvailableTools().filter(tool => tool.id === 'merge' ? pdfs.length >= 2 : format === 'pdf').map(tool =>
-              <button key={tool.id} onClick={() => { onEdit(tool.path, tool.id === 'merge' ? pdfs : [file]); navigate(tool.path) }}>
-                {tool.id === 'merge' ? `Merge all ${pdfs.length} PDFs` : tool.name}
-              </button>)}
-            {(format === 'pdf' || format === 'txt' || format === 'docx') && <button aria-pressed={operation === 'text'} onClick={() => setOperation('text')}>Edit text</button>}
-          </>}
-          {group === 'convert' && (format === 'pdf' ? <>
-            <button aria-pressed={operation === 'docx'} onClick={() => setOperation('docx')}>PDF to Word (.docx)</button>
-            <button aria-pressed={operation === 'png'} onClick={() => setOperation('png')}>PDF to PNG</button>
-          </> : format !== 'other' && <button aria-pressed={operation === 'pdf'} onClick={() => setOperation('pdf')}>{format.toUpperCase()} to PDF</button>)}
-        </div>
-        {((group === 'edit' && !['pdf','docx','txt'].includes(format) && pdfs.length < 2) || (group === 'convert' && format === 'other')) &&
-          <p role="status">No {group === 'edit' ? 'editor' : 'conversion'} for this file type. Supported formats are PDF, DOCX, TXT, PNG and JPEG.</p>}
-        {operation && <Suspense fallback={<p role="status">Opening file…</p>}><FileOperation key={index + operation} file={file} operation={operation} /></Suspense>}
-      </div>}
-    </>}
+  const editable = format === 'pdf' || format === 'txt' || format === 'docx'
+  const add = useCallback((incoming: File[]) => {
+    if (incoming.length) onFiles([...files, ...incoming])
+  }, [files, onFiles])
+  const picker = <label className="workspace-picker">{files.length ? 'Add files' : 'Choose files'}
+    <input type="file" multiple onChange={event => { add(Array.from(event.target.files ?? [])); event.target.value = '' }} />
+  </label>
+  return <section className={file ? 'file-desk' : 'intake'}>
+    <FileDropSurface onFiles={add} />
+    {!file ? <><h1>Your files</h1><div className="intake-drop">{picker}<p>Drop files here. They stay in your browser.</p></div></> : <>
+      <header className="desk-heading"><h1>Your files</h1>{picker}</header>
+      <div className="desk-body">
+        <aside className="file-library"><h2>Files <span>{files.length}</span></h2>
+          <ul aria-label="Selected files">{files.map((item, n) => {
+            const type = fileFormat(item)
+            return <li key={n} className={index === n ? 'current-file' : ''}>
+              <button className="file-row" aria-pressed={index === n} onClick={() => { select(n); setTarget('docx') }}>
+                <span className="file-glyph" aria-hidden="true">{type === 'other' ? 'FILE' : type.toUpperCase()}</span>
+                <span><strong>{item.name}</strong><small>{formatSize(item.size)}</small></span>
+              </button><button className="file-remove" aria-label={'Remove ' + item.name + ', file ' + (n + 1)} onClick={() => {
+                select(Math.max(0, index - (n <= index ? 1 : 0)))
+                onFiles(files.filter((_, position) => position !== n))
+                if (files.length === 1) setConverting(false)
+              }}>×</button></li>
+          })}</ul>
+        </aside>
+        <section className="desk-panel" aria-label="Document actions">
+          <div className="document-heading"><span className="file-glyph large" aria-hidden="true">{format === 'other' ? 'FILE' : format.toUpperCase()}</span>
+            <div><h2>{file.name}</h2><p>{formatSize(file.size)}</p></div></div>
+          <div className="operation-cards">
+            <button disabled={!editable} aria-label="Edit" onClick={() => navigate('/edit')}>
+              <ToolIcon name="organize" /><strong>Edit</strong><small>{format === 'pdf' ? 'Arrange pages and edit text' : editable ? 'Revise document text' : 'Requires PDF, DOCX or TXT'}</small><span aria-hidden="true">↗</span>
+            </button>
+            <button aria-label="PDF to…" aria-expanded={converting} onClick={() => setConverting(!converting)}>
+              <ToolIcon name="convert" /><strong>PDF to…</strong><small>Convert file format</small><span aria-hidden="true">{converting ? '−' : '+'}</span>
+            </button>
+          </div>
+          {converting && <div className="convert-panel" key={index + ':' + file.name}>
+            {format === 'other' ? <p role="status">No conversion for this file type. Choose PDF, DOCX, TXT, PNG or JPEG.</p> : <>
+              <label>Output format<select value={format === 'pdf' ? target : 'pdf'} onChange={e => setTarget(e.target.value as Operation)}>
+                {format === 'pdf' ? <><option value="docx">Word document (.docx)</option><option value="png">Page image (.png)</option></> : <option value="pdf">PDF document (.pdf)</option>}
+              </select></label>
+              <Suspense fallback={<p role="status">Opening file…</p>}><FileOperation key={target + ':' + file.lastModified + ':' + file.size} file={file} operation={format === 'pdf' ? target : 'pdf'} /></Suspense>
+            </>}
+          </div>}
+        </section></div></>}
   </section>
 }
