@@ -19,6 +19,11 @@ const notices = ['Third-party dependency notices. These licenses do not license 
 for (const [path, info] of Object.entries(lock.packages)) {
   if (!path || info.dev || info.optional) continue
   const folder = new URL(`./${path}/`, import.meta.url)
+  // The fontkit fork declares MIT in its README and omits the upstream license file.
+  if (path === 'node_modules/@pdf-lib/fontkit' && info.version === '1.1.1') {
+    notices.push('\n=== @pdf-lib/fontkit 1.1.1 / MIT ===\n' + readFileSync(new URL('./docs/FONTKIT_LICENSE.txt', import.meta.url), 'utf8'))
+    continue
+  }
   const files = readdirSync(folder, { withFileTypes: true }).filter((file) => file.isFile() && /^(license|notice|copyrightnotice|copying)([._-]|$)/i.test(file.name))
   if (!files.length) throw new Error(`Missing dependency license: ${path}`)
   for (const file of files) notices.push(`\n=== ${path.replace('node_modules/', '')} ${info.version} / ${file.name} ===\n${readFileSync(new URL(file.name, folder), 'utf8')}`)

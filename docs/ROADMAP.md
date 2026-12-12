@@ -4,7 +4,8 @@
 
 | Workflow | Current behavior | Implication for the next stage |
 | --- | --- | --- |
-| Home and navigation | The catalog exposes five working hash routes. Each has a page title, keyboard-accessible link and return path. | Reuse the catalog icons in the editors so the selected tool is recognizable after navigation. |
+| Home and navigation | Users collect files, then choose Edit or PDF to…. Page editors open with the selected source. Returning home restores the file list for this tab session. | Test mixed selections and the return trip on touch devices. |
+| Text and conversion | Users can edit extracted text, convert between PDF and text-only DOCX, export one PDF page as PNG, and create PDFs from TXT, PNG or JPEG. | Evaluate richer Word layout and multi-page image export separately. |
 | Merge | Users validate, order and remove files before producing one PDF. A change to the list invalidates the download. | Keep file order and per-file errors visible together. Exercise long filenames on small screens. |
 | Split | Separate mode accepts up to 30 page groups. Each group produces an individual download link. | A 30-group job can take 30 download actions. This is the first proposed functional improvement. |
 | Rotate | All-page and selected-page rotation are relative to each page's original angle. | Keep the selection summary and direction next to the action. Verify a mixed-rotation source when changing controls. |
@@ -13,7 +14,7 @@
 
 ## Findings and first visual changes
 
-Compact rows lead to the five editors. The shared workspace gives file selection,
+File selection comes before the two operation groups. The shared page editor workspace gives file selection,
 editing, and output their own labeled panels. Settings appear when the source
 PDF is ready. Merge uses the editing area for file order. Organize places Files
 and Output in a side column to give the thumbnails more room. On narrow screens
@@ -78,7 +79,7 @@ screen-reader announcements, another browser engine and a physical mobile
 download. Record the tested commit, device and outcome in the release checklist.
 The owner selects the release artifact and host. See [release checklist](RELEASE_CHECKLIST.md).
 
-DOCX/PPTX conversion deserves a separate feasibility decision. Use a small corpus
+Layout-preserving DOCX and PPTX conversion deserve a separate feasibility decision. Use a small corpus
 with missing fonts, tables, images and slide layouts. Compare page breaks, text
 placement, runtime, licensing and local processing against reference exports.
 Decide which formats and fidelity can be supported before adding a catalog entry.

@@ -2,7 +2,7 @@
 
 A free, privacy-first PDF toolkit in development. **Merge PDF, Split PDF, Rotate PDF, Delete Pages, and Organize PDF are available** and run locally in your browser.
 
-The compact homepage puts the five working tools first, with a centered grid and local-processing information below. There are no format-conversion tools in this release. See docs/TOOL_CATALOG.md for the typed catalog and availability gate for future tools.
+Drop or choose files first, then select **Edit** or **PDF to…**. Merge uses every staged PDF. Other actions use the selected working file. PDF, DOCX and TXT text can be revised and exported to a newly typeset PDF. Convert a PDF page to PNG, export PDF text to DOCX, or create a PDF from PNG, JPEG, TXT or DOCX. Word conversion reflows body text and omits images and original formatting. OCR is outside this version.
 
 ## Requirements and quick start
 
@@ -11,12 +11,12 @@ Use Node.js **24 LTS** and npm **11 or newer**. .nvmrc selects Node 24. Install 
 ```sh
 git clone https://github.com/ChornyjKvas/pdf-toolkit.git
 cd pdf-toolkit
-git switch codex/editor-workspaces
+git switch codex/file-first-workspace
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173), then choose a tool. Once these features reach main, the branch-switch command is unnecessary.
+Open the local URL printed by Vite (normally http://localhost:5173), then select files and choose an operation. Once these features reach main, the branch-switch command is unnecessary.
 
 The five editors share a responsive workspace. Read the [project review and development plan](docs/ROADMAP.md) for the proposed Split ZIP download, organizer navigation and performance work.
 
@@ -137,7 +137,7 @@ React + TypeScript + Vite power the app. React Router uses **hash routing** so d
 
 ## Privacy and future PDF work
 
-All five tools read File.arrayBuffer locally and use pdf-lib to process output bytes. Local Blob URLs provide downloads; there is no document upload request, document persistence, or application logging of document contents/filenames. Input File references are released when removed, replaced, cleared, or the page unmounts. Operation tokens prevent late asynchronous results from publishing after navigation. Future tools must follow the same local-processing and cleanup principles. Organize PDF lazily loads PDF.js for local previews; the other tools do not render thumbnails.
+All five tools read File.arrayBuffer locally and use pdf-lib to process output bytes. Local Blob URLs provide downloads; there is no document upload request, document persistence, or application logging of document contents/filenames. The homepage keeps staged files in memory across editor navigation until removal or reload. Operation tokens prevent late asynchronous results from publishing after navigation. Future tools must follow the same local-processing and cleanup principles. Organize PDF lazily loads PDF.js for local previews; the other tools do not render thumbnails.
 
 No backend, database, authentication, payments, advertising, analytics, AI API, or uploaded-document storage is included. Automated tests verify page counts, dimensions, source order, rotation, invalid/encrypted/zero-page inputs, and the merge UI. Use synthetic documents for manual testing; never commit personal PDFs.
 
