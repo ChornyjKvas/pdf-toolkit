@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
 import { ORGANIZER_PAGE_SIZE, OrganizerGrid } from '../components/OrganizerGrid'
 import { organizePdf, OrganizePdfError, originalPages } from '../lib/pdf/organize'
 import type { OrganizedPage } from '../lib/pdf/organize'
@@ -93,10 +93,7 @@ export default function OrganizerPage() {
     } finally { if (token === operation.current) { locked.current = false; setBusy(null) } }
   }
 
-  return <section className="detail-page organizer-page" aria-labelledby="organizer-title">
-    <Link className="back-link" to="/">← All tools</Link><p className="eyebrow">PDF TOOLKIT / 05</p><h1 id="organizer-title">Organize PDF</h1>
-    <p className="detail-description">See your pages, put them in order, turn them, and remove the ones you don’t need.</p>
-    <p className="merge-privacy">Previews and PDF processing happen on your device. No PDF content is sent to our servers.</p>
+  return <ToolWorkspace toolId="organize" description="Use the thumbnails to reorder, rotate, or remove pages before downloading.">
     <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void choose(Array.from(event.dataTransfer.files)) }}>
       <label className="picker-label" htmlFor="organizer-file">Choose one PDF</label>
       <input id="organizer-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void choose(picked) }} aria-describedby="organizer-help" />
@@ -123,5 +120,5 @@ export default function OrganizerPage() {
     {error && <p className="merge-error" role="alert">{error}</p>}
     {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a></div>}
     <p className="size-help">Previews show six pages at a time. Use buttons for reordering; drag-to-reorder is not available. Editing can invalidate signatures and may not preserve advanced forms, bookmarks, or document metadata.</p>
-  </section>
+  </ToolWorkspace>
 }

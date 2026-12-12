@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
 import { SplitOptions } from '../components/SplitOptions'
 import { formatSize, LARGE_SELECTION_BYTES, validateFile } from '../lib/pdf/files'
 import { PdfMergeError } from '../lib/pdf/merge'
@@ -91,11 +91,7 @@ export function SplitPage() {
   }
 
   return (
-    <section className="detail-page merge-page" aria-labelledby="split-title">
-      <Link className="back-link" to="/">← All tools</Link>
-      <p className="eyebrow">PDF TOOLKIT / 02</p><h1 id="split-title">Split PDF</h1>
-      <p className="detail-description">Keep the pages you need. Extract them into one PDF or make a separate file for each page group.</p>
-      <p className="merge-privacy">Processing happens on your device. No PDF content is sent to our servers.</p>
+    <ToolWorkspace toolId="split" description="Extract the pages you need, or save each page group as a separate PDF.">
       <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = processing.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void chooseFiles(Array.from(event.dataTransfer.files)) }}>
         <label htmlFor="split-file" className="picker-label">Choose one PDF</label>
         <input id="split-file" type="file" accept=".pdf,application/pdf" disabled={busy === 'processing'} aria-describedby="split-file-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void chooseFiles(picked) }} />
@@ -112,6 +108,6 @@ export function SplitPage() {
       <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Creating PDFs on your device… Please keep this page open.' : downloads.length ? `${downloads.length} ${downloads.length === 1 ? 'PDF is' : 'PDFs are'} ready. Download below.` : 'Choose a PDF and enter the pages you need.'}</p>
       {error && <p className="merge-error" role="alert">{error}</p>}
       {downloads.length > 0 && <section className="merge-result" aria-labelledby="split-downloads"><h2 id="split-downloads">Your downloads</h2><ul className="split-downloads">{downloads.map((download) => <li key={download.url}><a className="primary-link" href={download.url} download={download.name}>Download {download.name}</a><span>{download.pages.length} {download.pages.length === 1 ? 'page' : 'pages'} · Source pages {download.pages.join(', ')}</span></li>)}</ul><p>Download each PDF individually. ZIP downloads are not available yet. Changing the file, ranges, or mode clears these results.</p></section>}
-    </section>
+    </ToolWorkspace>
   )
 }

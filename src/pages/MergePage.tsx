@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
 import { MergeFileList } from '../components/MergeFileList'
 import type { SelectedPdf } from '../components/MergeFileList'
 import { LARGE_SELECTION_BYTES, formatSize, validateFile } from '../lib/pdf/files'
@@ -93,12 +93,7 @@ export function MergePage() {
   }
 
   return (
-    <section className="detail-page merge-page" aria-labelledby="merge-title">
-      <Link className="back-link" to="/">← All tools</Link>
-      <p className="eyebrow">PDF TOOLKIT / 01</p>
-      <h1 id="merge-title">Merge PDF</h1>
-      <p className="detail-description">Bring your documents together. Choose two or more PDFs, set their order, and download one file.</p>
-      <p className="merge-privacy">Processing happens on your device. No PDF content is sent to our servers.</p>
+    <ToolWorkspace toolId="merge" description="Choose two or more PDFs, arrange them in order, and download one document.">
       <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = busy ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void addFiles(Array.from(event.dataTransfer.files)) }}>
         <label htmlFor="pdf-files" className="picker-label">Choose PDF files</label>
         <input id="pdf-files" type="file" accept=".pdf,application/pdf" multiple disabled={!!busy} aria-describedby="picker-help size-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void addFiles(picked) }} />
@@ -117,6 +112,6 @@ export function MergePage() {
       <p className="merge-status" role="status" aria-live="polite">{busy === 'checking' ? 'Checking PDFs…' : busy === 'merging' ? 'Merging on your device… Please keep this page open.' : result ? `Merged PDF ready: ${result.pages} pages. Download it below.` : eligible ? 'Ready to merge. All pages will follow the order above.' : 'At least two valid PDFs are required.'}</p>
       {error && <p className="merge-error" role="alert">{error}</p>}
       {result && <div className="merge-result"><a className="primary-link" href={result.url} download="merged.pdf">Download merged.pdf <span aria-hidden="true">↓</span></a><p>This download matches the current list. Changing files or order clears it.</p></div>}
-    </section>
+    </ToolWorkspace>
   )
 }

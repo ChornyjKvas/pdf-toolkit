@@ -11,12 +11,14 @@ Use Node.js **24 LTS** and npm **11 or newer**. .nvmrc selects Node 24. Install 
 ```sh
 git clone https://github.com/ChornyjKvas/pdf-toolkit.git
 cd pdf-toolkit
-git switch feat/compact-homepage
+git switch codex/editor-workspaces
 npm ci
 npm run dev
 ```
 
 Open the local URL printed by Vite (normally http://localhost:5173), then choose a tool. Once these features reach main, the branch-switch command is unnecessary.
+
+The five editors share a responsive workspace. Read the [project review and development plan](docs/ROADMAP.md) for the proposed Split ZIP download, organizer navigation and performance work.
 
 ## Merge PDF
 

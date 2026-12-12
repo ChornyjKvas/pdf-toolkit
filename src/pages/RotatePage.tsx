@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
 import { RotateOptions } from '../components/RotateOptions'
 import { formatSize, LARGE_SELECTION_BYTES, validateFile } from '../lib/pdf/files'
 import { PdfMergeError } from '../lib/pdf/merge'
@@ -88,11 +88,7 @@ export function RotatePage() {
   }
 
   return (
-    <section className="detail-page merge-page" aria-labelledby="rotate-title">
-      <Link className="back-link" to="/">← All tools</Link>
-      <p className="eyebrow">PDF TOOLKIT / 03</p><h1 id="rotate-title">Rotate PDF</h1>
-      <p className="detail-description">Turn pages the right way. Rotate every page or just the pages you choose, then download the complete PDF.</p>
-      <p className="merge-privacy">Processing happens on your device. No PDF content is sent to our servers.</p>
+    <ToolWorkspace toolId="rotate" description="Turn every page or rotate a selection, then download the complete document.">
       <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void chooseFiles(Array.from(event.dataTransfer.files)) }}>
         <label htmlFor="rotate-file" className="picker-label">Choose one PDF</label>
         <input id="rotate-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} aria-describedby="rotate-file-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void chooseFiles(picked) }} />
@@ -109,6 +105,6 @@ export function RotatePage() {
       <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Rotating on your device… Please keep this page open.' : result ? 'Rotated PDF ready. Download below.' : 'Choose a PDF and rotation options to get started.'}</p>
       {error && <p className="merge-error" role="alert">{error}</p>}
       {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a><p>The complete PDF keeps its original page order. Changing the source or options clears this result.</p></div>}
-    </section>
+    </ToolWorkspace>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ToolWorkspace } from '../components/ToolWorkspace'
 import { DeletePagesOptions } from '../components/DeletePagesOptions'
 import { deletePages, DeletePagesError, getDeletionPlan } from '../lib/pdf/deletePages'
 import type { DeletionPlan } from '../lib/pdf/deletePages'
@@ -82,11 +82,7 @@ export function DeletePagesPage() {
   }
 
   return (
-    <section className="detail-page merge-page" aria-labelledby="delete-title">
-      <Link className="back-link" to="/">← All tools</Link>
-      <p className="eyebrow">PDF TOOLKIT / 04</p><h1 id="delete-title">Delete Pages</h1>
-      <p className="detail-description">Keep the useful pages. Choose the pages to remove and download a new PDF with the rest in their original order.</p>
-      <p className="merge-privacy">Processing happens on your device. No PDF content is sent to our servers.</p>
+    <ToolWorkspace toolId="delete" description="Choose the pages to remove. The remaining pages keep their original order.">
       <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void chooseFiles(Array.from(event.dataTransfer.files)) }}>
         <label htmlFor="delete-file" className="picker-label">Choose one PDF</label>
         <input id="delete-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} aria-describedby="delete-file-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void chooseFiles(picked) }} />
@@ -103,6 +99,6 @@ export function DeletePagesPage() {
       <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Removing pages on your device… Please keep this page open.' : result ? `Edited PDF ready: ${result.remaining} ${result.remaining === 1 ? 'page' : 'pages'} remaining. Download below.` : 'Select at least one page to remove, keeping at least one page.'}</p>
       {error && <p className="merge-error" role="alert">{error}</p>}
       {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a><p>Retained pages keep their original order. Changing the source or page selection clears this result.</p></div>}
-    </section>
+    </ToolWorkspace>
   )
 }

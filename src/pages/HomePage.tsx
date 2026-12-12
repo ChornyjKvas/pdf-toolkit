@@ -11,7 +11,7 @@ export function HomePage() {
       </div>
       <ul className="home-tool-grid" aria-label="PDF tools">
         {getAvailableTools().map((tool) => <li key={tool.id}>
-          <Link className="home-tool-card" to={tool.path}>
+          <Link className="home-tool-card" data-tool={tool.id} to={tool.path}>
             <div className="home-card-top"><span className="home-tool-icon"><ToolIcon name={tool.icon} /></span><span className="home-tool-state">Available</span></div>
             <h2>{tool.name}</h2>
             <p>{tool.description}</p>
