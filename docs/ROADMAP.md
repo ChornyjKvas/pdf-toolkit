@@ -13,13 +13,12 @@
 
 ## Findings and first visual changes
 
-The compact home screen previously led to five copies of a tall introduction. The
-new shared workspace uses the catalog icon and title, a short instruction and a
-local-processing note. On wide screens the four form-based tools place the file
-picker alongside the introduction. Organize gives its preview grid the full
-available width. On narrow screens the same controls follow the introduction in
-one column. The native picker, focus order and per-tool processing states remain
-owned by each tool.
+Compact rows lead to the five editors. The shared workspace gives file selection,
+editing, and output their own labeled panels. Settings appear when the source
+PDF is ready. Merge uses the editing area for file order. Organize places Files
+and Output in a side column to give the thumbnails more room. On narrow screens
+the panels follow the order of the task. File limits and editing notes open on
+demand.
 
 The processing layer already separates PDF transformations from React and tests
 the resulting bytes. The browser lifecycle needs individual attention. For

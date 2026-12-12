@@ -11,12 +11,11 @@ describe('frontend foundation', () => {
     const section = screen.getByRole('region', { name: 'What do you want to do?' })
     expect(within(section).getAllByRole('link')).toHaveLength(5)
     const expectedLinks = [['Merge PDF', '/merge-pdf', 'Combine files into one PDF.'], ['Split PDF', '/split-pdf', 'Extract the pages you need.'], ['Rotate PDF', '/rotate-pdf', 'Turn pages the right way.'], ['Delete Pages', '/delete-pdf', 'Remove unwanted pages.'], ['Organize PDF', '/organize-pdf', 'Reorder, rotate, and remove pages.']]
-    for (const [name, path, description] of expectedLinks) expect(within(section).getByRole('link', { name: `Available ${name} ${description} Open tool` })).toHaveAttribute('href', path)
+    for (const [name, path, description] of expectedLinks) expect(within(section).getByRole('link', { name: `${name} ${description}` })).toHaveAttribute('href', path)
     expect(screen.getByRole('link', { name: 'Dependency licenses' })).toHaveAttribute('href', './THIRD_PARTY_NOTICES.txt')
     expect(screen.getByRole('link', { name: 'P. PDF Toolkit' })).toHaveAttribute('href', '/')
     expect(screen.getByText(/The five tools above process PDF files in your browser/)).toBeVisible()
     expect(screen.queryByText('A little less paperwork.')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Available')).toHaveLength(5)
     expect(screen.queryByRole('link', { name: /DOCX|PPTX|convert/i })).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Choose.*PDF/i)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Skip to content' })).toBeVisible()
@@ -46,7 +45,7 @@ describe('frontend foundation', () => {
   ])('opens %s from its card with the keyboard and focuses main', async (name, description) => {
     const user = userEvent.setup()
     render(<MemoryRouter><App /></MemoryRouter>)
-    screen.getByRole('link', { name: 'Available ' + name + ' ' + description + ' Open tool' }).focus()
+    screen.getByRole('link', { name: `${name} ${description}` }).focus()
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('heading', { level: 1, name })).toBeVisible()
     expect(document.title).toBe(name + ' — PDF Toolkit')

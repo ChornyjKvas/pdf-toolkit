@@ -23,8 +23,8 @@ const action = () => screen.getByRole('button', { name: 'Delete pages' })
 const input = () => screen.getByLabelText('Pages to delete')
 async function select(file?: File) {
   const user = userEvent.setup({ applyAccept: false })
-  await user.upload(screen.getByLabelText('Choose one PDF'), file ?? pdfFile('source.pdf', await fixture()))
-  await waitFor(() => expect(screen.getByLabelText('Choose one PDF')).toBeEnabled())
+  await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file ?? pdfFile('source.pdf', await fixture()))
+  await waitFor(() => expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeEnabled())
   return user
 }
 function blobBytes(blob: Blob): Promise<ArrayBuffer> {
@@ -35,8 +35,8 @@ describe('Delete Pages UI', () => {
   it('shows a single-source picker and accessible page selection with disabled empty action', () => {
     openDelete()
     expect(screen.getByRole('heading', { name: 'Delete Pages', level: 1 })).toBeVisible()
-    expect(screen.getByLabelText('Choose one PDF')).not.toHaveAttribute('multiple')
-    expect(input()).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).not.toHaveAttribute('multiple')
+    expect(screen.queryByLabelText('Pages to delete')).not.toBeInTheDocument()
     expect(action()).toBeDisabled()
     expect(screen.getByText(/No PDF content is sent to our servers/)).toBeVisible()
   })
@@ -103,8 +103,7 @@ describe('Delete Pages UI', () => {
     await user.click(screen.getByRole('button', { name: 'Clear PDF' }))
     expect(revokeUrl).toHaveBeenCalledTimes(4)
     expect(screen.queryByText('replacement.pdf')).not.toBeInTheDocument()
-    expect(input()).toHaveValue('')
-    expect(input()).toBeDisabled()
+    expect(screen.queryByLabelText('Pages to delete')).not.toBeInTheDocument()
   })
 
   it('invalidates a successful result when an empty or all-page selection is entered', async () => {
@@ -163,9 +162,9 @@ describe('Delete Pages UI', () => {
     const file = pdfFile('pending.pdf', await fixture())
     let finish: (bytes: ArrayBuffer) => void = () => {}
     Object.defineProperty(file, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>((resolve) => { finish = resolve }) })
-    await userEvent.setup().upload(screen.getByLabelText('Choose one PDF'), file)
-    expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
-    expect(input()).toBeDisabled()
+    await userEvent.setup().upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file)
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
+    expect(screen.queryByLabelText('Pages to delete')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clear PDF' })).toBeDisabled()
     view.unmount()
     finish((await fixture()).buffer)
@@ -183,7 +182,7 @@ describe('Delete Pages UI', () => {
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
     const busyButton = screen.getByRole('button', { name: 'Removing pages…' })
     expect(busyButton).toBeDisabled()
-    expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
     expect(input()).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear PDF' })).toBeDisabled()
     fireEvent.click(busyButton)

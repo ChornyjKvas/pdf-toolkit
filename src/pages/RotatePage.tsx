@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
+import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
 import { RotateOptions } from '../components/RotateOptions'
 import { formatSize, LARGE_SELECTION_BYTES, validateFile } from '../lib/pdf/files'
 import { PdfMergeError } from '../lib/pdf/merge'
@@ -88,23 +89,24 @@ export function RotatePage() {
   }
 
   return (
-    <ToolWorkspace toolId="rotate" description="Turn every page or rotate a selection, then download the complete document.">
-      <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void chooseFiles(Array.from(event.dataTransfer.files)) }}>
-        <label htmlFor="rotate-file" className="picker-label">Choose one PDF</label>
-        <input id="rotate-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} aria-describedby="rotate-file-help" onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void chooseFiles(picked) }} />
-        <p id="rotate-file-help">Or drop one PDF here. Replacing or clearing the file resets the options and previous download.</p>
-      </div>
-      <p className="size-help">Large PDFs use extra memory. Above 50 MiB we show a warning, not a size cap. Large or complex files may fail, especially on mobile. Encrypted PDFs are not supported.</p>
-      {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {pageCount !== null ? `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
-      {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if your browser slows down or runs out of memory.</p>}
-      <RotateOptions mode={mode} expression={expression} angle={angle} disabled={pageCount === null || !!busy} error={rangeError} summary={summary} onMode={(value) => { if (locked.current) return; invalidate(); setMode(value) }} onExpression={(value) => { if (locked.current) return; invalidate(); setExpression(value); setTouched(true) }} onAngle={(value) => { if (locked.current) return; invalidate(); setAngle(value) }} onBlur={() => setTouched(true)} />
-      <div className="merge-controls">
+    <ToolWorkspace
+      toolId="rotate"
+      files={<>
+        {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {pageCount !== null ? `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
+        <WorkspaceFilePicker hasFiles={!!file} disabled={!!busy} onFiles={(incoming) => void chooseFiles(incoming)} onClear={() => { if (locked.current) return; operation.current += 1; reset() }} />
+        {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if your browser slows down or runs out of memory.</p>}
+      </>}
+      output={<>
         <button type="button" className="primary-link" disabled={!eligible} onClick={() => void process()}>{busy === 'processing' ? 'Rotating…' : 'Rotate PDF'}</button>
-        <button type="button" className="secondary-button" disabled={!file || !!busy} onClick={() => { if (locked.current) return; operation.current += 1; reset() }}>Clear PDF</button>
-      </div>
-      <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Rotating on your device… Please keep this page open.' : result ? 'Rotated PDF ready. Download below.' : 'Choose a PDF and rotation options to get started.'}</p>
-      {error && <p className="merge-error" role="alert">{error}</p>}
-      {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a><p>The complete PDF keeps its original page order. Changing the source or options clears this result.</p></div>}
+        <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'processing' ? 'Rotating on your device… Please keep this page open.' : result ? 'Rotated PDF ready. Download below.' : ''}</p>
+        {error && <p className="merge-error" role="alert">{error}</p>}
+        {!(busy || result) && <p className="workspace-empty">The rotated PDF will appear here.</p>}
+        {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a></div>}
+      </>}
+    >
+      {pageCount !== null ? <>
+        <RotateOptions mode={mode} expression={expression} angle={angle} disabled={pageCount === null || !!busy} error={rangeError} summary={summary} onMode={(value) => { if (locked.current) return; invalidate(); setMode(value) }} onExpression={(value) => { if (locked.current) return; invalidate(); setExpression(value); setTouched(true) }} onAngle={(value) => { if (locked.current) return; invalidate(); setAngle(value) }} onBlur={() => setTouched(true)} />
+      </> : <p className="workspace-empty">Choose a PDF to set pages and rotation.</p>}
     </ToolWorkspace>
   )
 }

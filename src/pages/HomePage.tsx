@@ -7,15 +7,16 @@ export function HomePage() {
     <section aria-labelledby="home-title">
       <div className="home-intro">
         <h1 id="home-title">What do you want to do?</h1>
-        <p>Choose a tool and get straight to your PDF.</p>
       </div>
       <ul className="home-tool-grid" aria-label="PDF tools">
         {getAvailableTools().map((tool) => <li key={tool.id}>
           <Link className="home-tool-card" data-tool={tool.id} to={tool.path}>
-            <div className="home-card-top"><span className="home-tool-icon"><ToolIcon name={tool.icon} /></span><span className="home-tool-state">Available</span></div>
-            <h2>{tool.name}</h2>
-            <p>{tool.description}</p>
-            <span className="home-tool-action">Open tool <span aria-hidden="true">↗</span></span>
+            <span className="home-tool-icon"><ToolIcon name={tool.icon} /></span>
+            <div>
+              <h2>{tool.name}</h2>
+              <p>{tool.description}</p>
+            </div>
+            <span className="home-tool-action" aria-hidden="true">→</span>
           </Link>
         </li>)}
       </ul>

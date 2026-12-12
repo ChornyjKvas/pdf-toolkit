@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
+import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
 import { ORGANIZER_PAGE_SIZE, OrganizerGrid } from '../components/OrganizerGrid'
 import { organizePdf, OrganizePdfError, originalPages } from '../lib/pdf/organize'
 import type { OrganizedPage } from '../lib/pdf/organize'
@@ -93,32 +94,37 @@ export default function OrganizerPage() {
     } finally { if (token === operation.current) { locked.current = false; setBusy(null) } }
   }
 
-  return <ToolWorkspace toolId="organize" description="Use the thumbnails to reorder, rotate, or remove pages before downloading.">
-    <div className="merge-dropzone" onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = locked.current ? 'none' : 'copy' }} onDrop={(event) => { event.preventDefault(); void choose(Array.from(event.dataTransfer.files)) }}>
-      <label className="picker-label" htmlFor="organizer-file">Choose one PDF</label>
-      <input id="organizer-file" type="file" accept=".pdf,application/pdf" disabled={!!busy} onChange={(event) => { const picked = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void choose(picked) }} aria-describedby="organizer-help" />
-      <p id="organizer-help">Or drop one PDF here. Use Earlier and Later to move pages, including across page groups. Rotate and Remove act on the original source page shown. At least one page must remain.</p>
-    </div>
-    <p className="size-help">Above 50 MiB we show a warning, not a guaranteed safe maximum. Large or complex PDFs can use substantial memory and slow the browser. Encrypted PDFs are not supported.</p>
-    {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {count !== null ? `${count} source ${count === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
-    {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if previews or export run out of memory.</p>}
-    {count !== null && <>
+  return <ToolWorkspace
+    toolId="organize"
+    editLabel="Pages"
+    files={<>
+      {file && <div className="split-source"><strong>{file.name}</strong><p>{formatSize(file.size)} · {count !== null ? `${count} source ${count === 1 ? 'page' : 'pages'}` : busy === 'checking' ? 'Checking PDF…' : 'Not ready'}</p></div>}
+      <WorkspaceFilePicker hasFiles={!!file} disabled={!!busy} onFiles={(incoming) => void choose(incoming)} onClear={() => { if (locked.current) return; operation.current += 1; resetSource() }} />
+      {file && file.size > LARGE_SELECTION_BYTES && <p className="merge-warning" role="status">Large file ({formatSize(file.size)}). Try a smaller PDF if previews or export run out of memory.</p>}
+    </>}
+    output={<>
+      <button className="primary-link" type="button" disabled={!pages.length || !!busy} onClick={() => void download()}>{busy === 'exporting' ? 'Preparing organized PDF…' : 'Download organized PDF'}</button>
+      <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'exporting' ? 'Creating your organized PDF… Please keep this page open.' : result ? 'PDF ready. If the download did not start, use the link below.' : ''}</p>
+      {error && <p className="merge-error" role="alert">{error}</p>}
+      {!(busy || result) && <p className="workspace-empty">The organized PDF will appear here.</p>}
+      {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a></div>}
+    </>}
+  >
+    {count !== null ? <>
       <div className="organizer-toolbar"><p role="status">{pages.length} of {count} {count === 1 ? 'page' : 'pages'} kept · {changed ? 'Changes made' : 'Original layout'}</p>
         <button ref={undoButton} type="button" className="secondary-button" disabled={!previous || !!busy} onClick={() => { if (locked.current || !previous) return; invalidate(); setPages(previous); setPrevious(null) }}>Undo last edit</button>
         <button type="button" className="secondary-button" disabled={!changed || !!busy} onClick={() => { edit(originalPages(count)); setBatch(0) }}>Reset changes</button>
       </div>
-      <nav className="organizer-pagination" aria-label="Page groups">
+      {lastBatch > 0 && <nav className="organizer-pagination" aria-label="Page groups">
         <button type="button" disabled={currentBatch === 0 || !!busy} onClick={() => setBatch(currentBatch - 1)}>Previous pages</button>
         <span>Positions {start + 1}–{Math.min(start + ORGANIZER_PAGE_SIZE, pages.length)} of {pages.length}</span>
         <button type="button" disabled={currentBatch === lastBatch || !!busy} onClick={() => setBatch(currentBatch + 1)}>Next pages</button>
-      </nav>
+      </nav>}
       <div ref={gridRef}><OrganizerGrid key={sourceId} file={file!} pages={pages.slice(start, start + ORGANIZER_PAGE_SIZE)} start={start} total={pages.length} disabled={!!busy} onMove={move} onRotate={(id, amount) => edit(pages.map((page) => page.id === id ? { ...page, rotation: (page.rotation + amount) % 360 } : page))} onRemove={(id) => { if (pages.length <= 1) return; edit(pages.filter((page) => page.id !== id)); setTimeout(() => undoButton.current?.focus(), 0) }} /></div>
-    </>}
-    <div className="merge-controls"><button className="primary-link" type="button" disabled={!pages.length || !!busy} onClick={() => void download()}>{busy === 'exporting' ? 'Preparing organized PDF…' : 'Download organized PDF'}</button>
-      <button className="secondary-button" type="button" disabled={!file || !!busy} onClick={() => { if (locked.current) return; operation.current += 1; resetSource() }}>Clear PDF</button></div>
-    <p className="merge-status" role="status">{busy === 'checking' ? 'Checking PDF on your device…' : busy === 'exporting' ? 'Creating your organized PDF… Please keep this page open.' : result ? 'PDF ready. If the download did not start, use the link below.' : 'Edits apply to this selected source. Undo restores the most recent edit; Reset changes restores every original page.'}</p>
-    {error && <p className="merge-error" role="alert">{error}</p>}
-    {result && <div className="merge-result"><a className="primary-link" href={result.url} download={result.name}>Download {result.name}</a></div>}
-    <p className="size-help">Previews show six pages at a time. Use buttons for reordering; drag-to-reorder is not available. Editing can invalidate signatures and may not preserve advanced forms, bookmarks, or document metadata.</p>
+      <details className="workspace-help">
+        <summary>About page edits</summary>
+        <p>Undo restores the last edit. Reset restores every original page. Editing may invalidate signatures or affect forms, bookmarks, and metadata.</p>
+      </details>
+    </> : <p className="workspace-empty">Choose a PDF to arrange its pages.</p>}
   </ToolWorkspace>
 }

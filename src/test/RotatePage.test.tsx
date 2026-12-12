@@ -21,8 +21,8 @@ function openRotate() { return render(<MemoryRouter initialEntries={['/rotate-pd
 const rotateButton = () => screen.getByRole('button', { name: 'Rotate PDF' })
 async function select(file?: File) {
   const user = userEvent.setup({ applyAccept: false })
-  await user.upload(screen.getByLabelText('Choose one PDF'), file ?? pdfFile('source.pdf', await rotationFixture()))
-  await waitFor(() => expect(screen.getByLabelText('Choose one PDF')).toBeEnabled())
+  await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file ?? pdfFile('source.pdf', await rotationFixture()))
+  await waitFor(() => expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeEnabled())
   return user
 }
 function blobBytes(blob: Blob): Promise<ArrayBuffer> {
@@ -33,11 +33,8 @@ describe('Rotate PDF UI', () => {
   it('offers one-file picker, all-pages default, directions, instructions and privacy', () => {
     openRotate()
     expect(screen.getByRole('heading', { name: 'Rotate PDF', level: 1 })).toBeVisible()
-    expect(screen.getByLabelText('Choose one PDF')).not.toHaveAttribute('multiple')
-    expect(screen.getByRole('radio', { name: /All pages/ })).toBeChecked()
-    expect(screen.getByRole('radio', { name: '90° clockwise' })).toBeChecked()
-    expect(screen.getByRole('radio', { name: '180°' })).toBeDisabled()
-    expect(screen.getByRole('radio', { name: '90° counterclockwise' })).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).not.toHaveAttribute('multiple')
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     expect(screen.getByText(/No PDF content is sent to our servers/)).toBeVisible()
     expect(rotateButton()).toBeDisabled()
   })
@@ -46,6 +43,8 @@ describe('Rotate PDF UI', () => {
     openRotate()
     const user = await select()
     expect(screen.getByText('source.pdf')).toBeVisible()
+    expect(screen.getByRole('radio', { name: 'All pages' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '90° clockwise' })).toBeChecked()
     expect(screen.getByText(/All 4 pages selected/)).toBeVisible()
     expect(rotateButton()).toBeEnabled()
     await user.click(screen.getByRole('radio', { name: /Selected pages/ }))
@@ -154,8 +153,8 @@ describe('Rotate PDF UI', () => {
     const file = pdfFile('pending.pdf', await rotationFixture())
     let finish: (bytes: ArrayBuffer) => void = () => {}
     Object.defineProperty(file, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>((resolve) => { finish = resolve }) })
-    await user.upload(screen.getByLabelText('Choose one PDF'), file)
-    expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
+    await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file)
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear PDF' })).toBeDisabled()
     expect(rotateButton()).toBeDisabled()
     view.unmount()
@@ -173,7 +172,7 @@ describe('Rotate PDF UI', () => {
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
     const busyButton = screen.getByRole('button', { name: 'Rotating…' })
     expect(busyButton).toBeDisabled()
-    expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear PDF' })).toBeDisabled()
     expect(screen.getByRole('radio', { name: '180°' })).toBeDisabled()
     fireEvent.click(busyButton)

@@ -23,7 +23,7 @@ const ranges = () => screen.getByLabelText('Pages to extract')
 
 async function select(file?: File) {
   const user = userEvent.setup({ applyAccept: false })
-  await user.upload(screen.getByLabelText('Choose one PDF'), file ?? pdfFile('source.pdf', await syntheticPdf([101, 102, 103, 104, 105, 106])))
+  await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), file ?? pdfFile('source.pdf', await syntheticPdf([101, 102, 103, 104, 105, 106])))
   await waitFor(() => expect(screen.queryByText('Checking PDF on your device…')).not.toBeInTheDocument())
   return user
 }
@@ -36,9 +36,9 @@ describe('Split PDF UI', () => {
   it('renders one-file picker, explicit modes, range guidance, and disabled empty action', () => {
     openSplit()
     expect(screen.getByRole('heading', { name: 'Split PDF', level: 1 })).toBeVisible()
-    expect(screen.getByLabelText('Choose one PDF')).not.toHaveAttribute('multiple')
-    expect(screen.getByRole('radio', { name: /Extract pages to one PDF/ })).toBeChecked()
-    expect(ranges()).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).not.toHaveAttribute('multiple')
+    expect(screen.getByRole('region', { name: 'Settings' })).toHaveTextContent('Choose a PDF to set page ranges and output mode.')
+    expect(screen.queryByLabelText('Pages to extract')).not.toBeInTheDocument()
     expect(extractButton()).toBeDisabled()
   })
 
@@ -93,7 +93,7 @@ describe('Split PDF UI', () => {
     expect(screen.getAllByRole('link', { name: /Download source-pages-/ })).toHaveLength(3)
     const contents = await Promise.all(createUrl.mock.calls.map(async ([blob]) => (await PDFDocument.load(await blobBytes(blob))).getPages().map((page) => page.getWidth())))
     expect(contents).toEqual([[101, 102, 103], [104, 105], [106]])
-    expect(screen.getByText(/ZIP downloads are not available yet/)).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Output' })).toHaveTextContent('3 PDFs are ready.')
     await user.click(screen.getByRole('radio', { name: /Extract pages to one PDF/ }))
     expect(revokeUrl).toHaveBeenCalledTimes(3)
     expect(screen.queryByRole('heading', { name: 'Your downloads' })).not.toBeInTheDocument()
@@ -102,7 +102,8 @@ describe('Split PDF UI', () => {
     await user.click(screen.getByRole('button', { name: 'Clear PDF' }))
     expect(revokeUrl).toHaveBeenCalledTimes(6)
     expect(screen.queryByText('source.pdf')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Pages to extract')).toHaveValue('')
+    expect(screen.queryByLabelText('Pages to extract')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Choose one PDF', { exact: true })).toHaveFocus()
   })
 
   it('resets ranges, errors, mode and previous output on source replacement', async () => {
@@ -166,7 +167,7 @@ describe('Split PDF UI', () => {
     await user.click(extractButton())
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
     expect(screen.getByRole('button', { name: 'Processing…' })).toBeDisabled()
-    expect(screen.getByLabelText('Choose one PDF')).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/)).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear PDF' })).toBeDisabled()
     expect(ranges()).toBeDisabled()
     rejectSplit(new Error('synthetic output failure'))
@@ -206,15 +207,14 @@ describe('Split PDF UI', () => {
     const old = pdfFile('old.pdf', await syntheticPdf([200]))
     let resolveRead: (bytes: ArrayBuffer) => void = () => {}
     Object.defineProperty(old, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>((resolve) => { resolveRead = resolve }) })
-    await user.upload(screen.getByLabelText('Choose one PDF'), old)
+    await user.upload(screen.getByLabelText(/^(Choose one PDF|Replace PDF)$/), old)
     expect(screen.getByText('Checking PDF on your device…')).toBeVisible()
     await select(pdfFile('new.pdf', await syntheticPdf([300, 310])))
     resolveRead((await syntheticPdf([200])).buffer)
     await waitFor(() => expect(screen.getByText('new.pdf')).toBeVisible())
     expect(screen.queryByText('old.pdf')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear PDF' }))
-    expect(ranges()).toHaveValue('')
-    expect(ranges()).toBeDisabled()
+    expect(screen.queryByLabelText('Pages to extract')).not.toBeInTheDocument()
   })
 
   it('suppresses a late processing completion after leaving the page', async () => {

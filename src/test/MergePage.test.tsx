@@ -25,8 +25,8 @@ function openMerge() {
 
 async function selectFiles(files: File[]) {
   const user = userEvent.setup({ applyAccept: false })
-  await user.upload(screen.getByLabelText('Choose PDF files'), files)
-  await waitFor(() => expect(screen.getByLabelText('Choose PDF files')).toBeEnabled())
+  await user.upload(screen.getByLabelText(/^(Choose PDF files|Add PDFs)$/), files)
+  await waitFor(() => expect(screen.getByLabelText(/^(Choose PDF files|Add PDFs)$/)).toBeEnabled())
   return user
 }
 
@@ -43,9 +43,10 @@ describe('Merge PDF UI', () => {
   it('offers a multi-file picker, instructions, privacy and memory guidance', () => {
     openMerge()
     expect(screen.getByRole('heading', { level: 1, name: 'Merge PDF' })).toBeVisible()
-    expect(screen.getByLabelText('Choose PDF files')).toHaveAttribute('multiple')
+    expect(screen.getByLabelText(/^(Choose PDF files|Add PDFs)$/)).toHaveAttribute('multiple')
     expect(screen.getByText(/Or drop PDFs here/)).toBeVisible()
-    expect(screen.getByText(/Above 50 MiB total/)).toBeVisible()
+    expect(screen.getByText('File limits')).toBeVisible()
+    expect(screen.getByText(/above 50 MiB total/)).not.toBeVisible()
     expect(screen.getByText(/No PDF content is sent to our servers/)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Merge PDFs' })).toBeDisabled()
   })
@@ -151,7 +152,7 @@ describe('Merge PDF UI', () => {
     await waitFor(() => expect(mergeSpy).toHaveBeenCalledTimes(1))
     expect(screen.getByRole('button', { name: 'Merging…' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled()
-    expect(screen.getByLabelText('Choose PDF files')).toBeDisabled()
+    expect(screen.getByLabelText(/^(Choose PDF files|Add PDFs)$/)).toBeDisabled()
     rejectMerge(new Error('simulated memory failure'))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Could not create the merged PDF/)
     expect(screen.queryByRole('link', { name: 'Download merged.pdf' })).not.toBeInTheDocument()
