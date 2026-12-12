@@ -1,3 +1,4 @@
+import { useInitialFiles } from '../lib/useInitialFiles'
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
 import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
@@ -8,7 +9,8 @@ import { formatSize, LARGE_SELECTION_BYTES, validateFile } from '../lib/pdf/file
 import { PdfMergeError } from '../lib/pdf/merge'
 import { sourceBasename } from '../lib/pdf/split'
 
-export default function OrganizerPage() {
+export default function OrganizerPage({ initialFiles }: { initialFiles?: File[] } = {}) {
+  useInitialFiles(initialFiles, choose)
   const [file, setFile] = useState<File | null>(null)
   const [sourceId, setSourceId] = useState(0)
   const [count, setCount] = useState<number | null>(null)

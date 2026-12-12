@@ -1,3 +1,4 @@
+import { useInitialFiles } from '../lib/useInitialFiles'
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
 import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
@@ -9,7 +10,8 @@ import { rotatePdf, RotatePdfError } from '../lib/pdf/rotate'
 import type { RotationDegrees } from '../lib/pdf/rotate'
 import { sourceBasename } from '../lib/pdf/split'
 
-export function RotatePage() {
+export function RotatePage({ initialFiles }: { initialFiles?: File[] } = {}) {
+  useInitialFiles(initialFiles, chooseFiles)
   const [file, setFile] = useState<File | null>(null)
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [mode, setMode] = useState<'all' | 'selected'>('all')

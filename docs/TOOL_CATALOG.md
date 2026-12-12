@@ -1,18 +1,5 @@
-# Tool catalog and homepage cards
+# File workspace and tool catalog
 
-`src/lib/tools.ts` supplies stable IDs, display copy, existing route paths, icons,
-category (`edit` or `convert`) and an explicit availability flag. The homepage
-uses one card template and renders only `getAvailableTools()` entries. All five
-current PDF editing tools remain available with their original hash routes.
+The homepage accepts a mixed file list. After adding files, choose Edit or PDF to…. The working-file selector applies to single-file actions. Merge includes the staged PDFs in list order and offers reordering before export. Returning home retains the staged inputs for the current browser session. Refresh clears them.
 
-Do not add an actionable converter card before its route, operation, error/file
-handling, privacy wording and tests are implemented and verified. Keep planned
-entries unavailable, or leave them out of the catalog. Availability is a product
-release gate, not proof that a route works; retain route/navigation regression
-tests whenever adding an enabled entry. Do not create empty categories or fake
-upload controls merely to preview a planned tool.
-
-DOCX/PPTX conversion is a later project stage requiring a feasibility review.
-No format conversion is implemented or advertised as available in this patch.
-The homepage's local-processing statement refers only to the five existing tools;
-future converters must establish their own accurate processing/privacy behavior.
+The five page editors in src/lib/tools.ts retain their direct hash routes. The home screen loads text and conversion controls on demand. PDF input supports selected-page PNG rendering and text extraction to DOCX. PNG and JPEG become single-page PDFs. DOCX and TXT produce reflowed text PDFs. Editing extracted text creates a fresh PDF with a local embedded font. Scans need OCR for text extraction. Unsupported files stay visible and removable.

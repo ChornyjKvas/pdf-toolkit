@@ -1,3 +1,4 @@
+import { useInitialFiles } from '../lib/useInitialFiles'
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
 import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
@@ -9,7 +10,8 @@ import { PdfMergeError } from '../lib/pdf/merge'
 import { RangeValidationError } from '../lib/pdf/ranges'
 import { sourceBasename } from '../lib/pdf/split'
 
-export function DeletePagesPage() {
+export function DeletePagesPage({ initialFiles }: { initialFiles?: File[] } = {}) {
+  useInitialFiles(initialFiles, chooseFiles)
   const [file, setFile] = useState<File | null>(null)
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [expression, setExpression] = useState('')

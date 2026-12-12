@@ -20,7 +20,7 @@ export function ToolWorkspace({ toolId, files, output, editLabel = 'Settings', c
   return (
     <section className="workspace" data-tool={tool.id} aria-labelledby={titleId}>
       <header className="workspace-heading">
-        <Link className="workspace-back" to="/">← All tools</Link>
+        <Link className="workspace-back" to="/">← Your files</Link>
         <div className="workspace-title">
           <span className="workspace-icon"><ToolIcon name={tool.icon} /></span>
           <h1 id={titleId}>{tool.name}</h1>

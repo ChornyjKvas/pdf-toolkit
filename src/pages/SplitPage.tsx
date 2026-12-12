@@ -1,3 +1,4 @@
+import { useInitialFiles } from '../lib/useInitialFiles'
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
 import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
@@ -10,7 +11,8 @@ import { splitPdf } from '../lib/pdf/split'
 
 type Download = { name: string; url: string; pages: number[] }
 
-export function SplitPage() {
+export function SplitPage({ initialFiles }: { initialFiles?: File[] } = {}) {
+  useInitialFiles(initialFiles, chooseFiles)
   const [file, setFile] = useState<File | null>(null)
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [mode, setMode] = useState<SplitMode>('extract')

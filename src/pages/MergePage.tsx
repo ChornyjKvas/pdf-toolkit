@@ -1,3 +1,4 @@
+import { useInitialFiles } from '../lib/useInitialFiles'
 import { useEffect, useRef, useState } from 'react'
 import { ToolWorkspace } from '../components/ToolWorkspace'
 import { WorkspaceFilePicker } from '../components/WorkspaceFilePicker'
@@ -6,7 +7,8 @@ import type { SelectedPdf } from '../components/MergeFileList'
 import { LARGE_SELECTION_BYTES, formatSize, validateFile } from '../lib/pdf/files'
 import { mergePdfs, PdfMergeError } from '../lib/pdf/merge'
 
-export function MergePage() {
+export function MergePage({ initialFiles }: { initialFiles?: File[] } = {}) {
+  useInitialFiles(initialFiles, addFiles)
   const [files, setFiles] = useState<SelectedPdf[]>([])
   const [busy, setBusy] = useState<'checking' | 'merging' | null>(null)
   const [error, setError] = useState('')
